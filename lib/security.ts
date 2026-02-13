@@ -91,12 +91,39 @@ export function generateSecureToken(): string {
   return Array.from(array, (byte) => byte.toString(16).padStart(2, "0")).join("")
 }
 
+export function generateCSRFToken(): string {
+  return generateSecureToken().substring(0, 32)
+}
+
+export function sanitizeInput(input: string): string {
+  return input
+    .replace(/[<>'"]/g, "") // Remove potential XSS chars
+    .replace(/(\b)(SELECT|INSERT|UPDATE|DELETE|DROP|UNION|ALTER|CREATE|EXEC)(\b)/gi, "") // Remove SQL keywords
+    .trim()
+    .substring(0, 10000)
+}
+
+export function validateSession(sessionId: string | undefined): boolean {
+  if (!sessionId) return false
+  // Check if session ID format is valid (UUID or hex token)
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  const tokenPattern = /^[a-zA-Z0-9-_]+$/
+  return uuidPattern.test(sessionId) || (tokenPattern.test(sessionId) && sessionId.length >= 16)
+}
+
+export function getRateLimitKey(identifier: string, ip?: string): string {
+  return ip ? `${identifier}:${ip}` : identifier
+}
+
 export const securityHeaders = {
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://*.vercel-insights.com https://vercel.live; frame-src 'self' https://vercel.live;",
+    "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https://*.vercel-insights.com https://vercel.live; frame-src 'self' https://vercel.live; form-action 'self'; base-uri 'self';",
   "X-Frame-Options": "DENY",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+  "X-Permitted-Cross-Domain-Policies": "none",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-origin",
 }

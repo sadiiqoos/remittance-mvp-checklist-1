@@ -90,3 +90,41 @@ export function sanitizeString(input: string): string {
 export function sanitizeEmail(email: string): string {
   return email.toLowerCase().trim().substring(0, 255)
 }
+
+export const contactFormSchema = z.object({
+  firstName: z
+    .string()
+    .min(1, "First name is required")
+    .max(50, "Name too long")
+    .regex(/^[a-zA-ZÀ-ÿ\s'-]+$/, "Invalid name format"),
+  lastName: z
+    .string()
+    .min(1, "Last name is required")
+    .max(50, "Name too long")
+    .regex(/^[a-zA-ZÀ-ÿ\s'-]+$/, "Invalid name format"),
+  email: z.string().email("Invalid email address").max(255, "Email too long"),
+  message: z
+    .string()
+    .min(10, "Message must be at least 10 characters")
+    .max(2000, "Message too long")
+    .refine((val) => !/<script|javascript:|on\w+=/i.test(val), "Invalid content detected"),
+})
+
+export const amountSchema = z
+  .number()
+  .positive("Amount must be positive")
+  .max(500000, "Amount exceeds maximum limit")
+  .refine((val) => Number.isFinite(val) && !Number.isNaN(val), "Invalid amount")
+  .refine((val) => val === Math.round(val * 100) / 100, "Amount can have max 2 decimal places")
+
+export function sanitizeUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      return null
+    }
+    return parsed.href
+  } catch {
+    return null
+  }
+}

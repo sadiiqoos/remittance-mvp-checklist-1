@@ -1,6 +1,7 @@
 "use client"
 import Image from "next/image"
 import { Shield, Smartphone, Phone, MapPin, Send, Heart } from "lucide-react"
+import Link from "next/link"
 import MobileHeader from "@/components/navigation/mobile-header"
 import { CountriesSection } from "@/components/home/countries-section"
 import { CurrencyDropdown } from "@/components/home/currency-dropdown"
@@ -172,9 +173,11 @@ export default function Home() {
                   </div>
 
                   {/* Enhanced CTA button */}
-                  <Button className="w-full h-14 bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white text-lg font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]">
-                    Send Money Now →
-                  </Button>
+                  <Link href="/send" className="block">
+                    <Button className="w-full h-14 bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]">
+                      Send Money Now →
+                    </Button>
+                  </Link>
 
                   <p className="text-center text-xs text-slate-500 mt-2">🔒 Secure • Fast • Trusted by thousands</p>
                 </div>
@@ -554,8 +557,8 @@ export default function Home() {
             <div className="grid lg:grid-cols-2 gap-12 items-start mb-16">
               <div className="bg-white p-8 rounded-2xl shadow-lg">
                 <p className="text-gray-700 mb-6 leading-relaxed">
-                  <strong className="text-gray-900">RemitSwift AB | A Fusion Remit is a privately-owned company</strong>{" "}
-                  specialized in serving remittance services to Scandinavia and beyond. Operating from Sweden.
+                  <strong className="text-gray-900">RemitSwift AB is a privately-owned company</strong> specialized in
+                  serving remittance services to Scandinavia and beyond. Operating from Sweden.
                 </p>
                 <p className="text-gray-700 mb-6 leading-relaxed">
                   RemitSwift AB was established and registered as a payment service provider in 2012, and in 2016 became
@@ -751,7 +754,7 @@ export default function Home() {
                   <Send className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <div className="text-xl font-bold text-white">FusionRemit</div>
+                  <div className="text-xl font-bold text-white">RemitSwift</div>
                   <div className="text-xs text-teal-400">A key for all money transfer</div>
                 </div>
               </div>
@@ -765,7 +768,7 @@ export default function Home() {
               {/* Copyright */}
               <div className="text-slate-400 text-sm">
                 <p>
-                  Copyright © {new Date().getFullYear()} FusionRemit.
+                  Copyright © {new Date().getFullYear()} RemitSwift.
                   <br className="md:hidden" /> All rights reserved.
                 </p>
               </div>
